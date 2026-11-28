@@ -6,9 +6,9 @@ _Last updated: 2026-11-28_
 
 ## Next
 
-- **Phase 01: Name search and integration tests:** `⬜`, blocked by nothing (its steps need a Docker machine, D100). Closes R3.2, R14.1, R14.8; checks N1.5. See [PLAN.md § 01](PLAN.md#01-name-search-and-integration-tests).
-- **Next action:** the phase doc exists but has no tasks yet: run `to-tasks` on phase 01. Context: [phases/01-name-search-and-integration-tests/phase.md](phases/01-name-search-and-integration-tests/phase.md).
-- **After that:** 07 (Japanese analyzers) follows 01. Phase 02 (Normalization and parsing) is also unblocked and can run beside 01 and 07; 02–05 run in order (D101).
+- **Phase 01: Name search and integration tests:** `⬜`, blocked by nothing (needs a Docker machine). Closes R3.2, R14.1, R14.8; checks N1.5. See [PLAN.md § 01](PLAN.md#01-name-search-and-integration-tests).
+- **Next action:** frontier task [01: Updater ITs green](phases/01-name-search-and-integration-tests/tasks/01-updater-its-green.md), then run `implement-phase` on phase 01. Context: [phases/01-name-search-and-integration-tests/phase.md](phases/01-name-search-and-integration-tests/phase.md).
+- **After that:** 01 unblocks 07 (Japanese analyzers). 02–05 run in order and can run beside 01 and 07; once 04 is done, 08 and 10 can run beside 05, and once 05 is done, 09 too.
 
 ## Open questions
 
@@ -44,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 01 has a folder now: its phase doc, no tasks yet |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 01 has a folder: phase doc and 4 tasks, all `⬜`. |
