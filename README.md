@@ -8,34 +8,32 @@ Spring Boot modular monolith. All dictionary data is written by a separate repo,
 
 | File | Holds |
 |---|---|
-| [`written_reports/PLAN.md`](written_reports/PLAN.md) | **Start here.** Next session, build order, decisions in force, open decisions |
-| [`written_reports/REQUIREMENTS.md`](written_reports/REQUIREMENTS.md) | What the **whole app** must do, by module. Its rows and status tags are the task list. Read one section at a time |
-| `written_reports/specs/` | Specs and their tickets for work in progress, one dated folder per session. Local only (gitignored) |
-| [`written_reports/CONTEXT.md`](written_reports/CONTEXT.md) | How it works: architecture, rules, data caveats, conventions, glossary |
-| [`written_reports/HISTORY.md`](written_reports/HISTORY.md) | Archive of done work and old decisions. Read only when digging |
+| [`docs/JUMPPOINT.md`](docs/JUMPPOINT.md) | **Start here.** Read rules, doc index, the next phase and what blocks it |
+| [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) | What the **whole app** must do, by module, with status tags; decisions (`D<n>`) and open questions (`O<n>`). Grep the id, don't read it whole |
+| [`docs/PLAN.md`](docs/PLAN.md) | Ordered phases of R-ids; each phase's spec and tasks live in `docs/phases/NN-slug/` |
+| [`docs/GLOSSARY.md`](docs/GLOSSARY.md) | The project's terms (modules, data words like bare row or retired entry) |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | Append-only archive: done work, each decision's why, the old CONTEXT notes on data caveats. Grep by id |
 | [`CLAUDE.md`](CLAUDE.md) | Rules, including "Keeping the docs current": which doc each kind of change updates |
 | [`written_reports/Architectures/`](written_reports/Architectures/) | Hand-drawn container diagrams (V03 is current, but it says MySQL; it's Postgres) |
 | `../japanese-dictionary-updater-component/docs/PLAN.md` | The updater's tasks (`X<n>`) and decisions (`U<n>`) |
 
 This repo is the home of app-wide documents (D92).
 
-Ids in the docs: `D<n>` decision, `O<n>` open decision, `X<n>` a task in the updater repo; in
-REQUIREMENTS.md, `R<n>` in scope, `S<n>` stretch, `OUT<n>` out of scope, `N<n>` non-functional.
-Search `PLAN.md` (or REQUIREMENTS.md for requirement ids) for the id; for the full reasoning,
-search `HISTORY.md`.
+Ids in the docs: `R<n>` in scope, `S<n>` stretch, `N<n>` non-functional, `D<n>` decision,
+`O<n>` open question, all in `docs/REQUIREMENTS.md`. `X1`–`X100` are tasks in the updater repo;
+`X101` and up are this app's out-of-scope items. For a decision's reasoning, grep `docs/HISTORY.md`.
 
 ## Coming back after a while
 
-1. Read **"Next session"** at the top of [`written_reports/PLAN.md`](written_reports/PLAN.md). It says where things
-   stand and what to do first.
+1. Read [`docs/JUMPPOINT.md`](docs/JUMPPOINT.md). It says where things stand and what to do first.
 2. Check both repos are clean and up to date: `git status` and `git pull` here and in
    `../japanese-dictionary-updater-component`. The updater must sit next to this repo; the
    scripts below use that path.
-3. Find the requirement you are working on in
-   [`written_reports/REQUIREMENTS.md`](written_reports/REQUIREMENTS.md): its module, status
-   (`🔵` = built without Docker, not yet checked on data) and acceptance criterion.
+3. Open the phase doc JUMPPOINT names, and grep [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md)
+   for its R-ids: module, status (`🔵` = built without Docker, not yet checked on data) and
+   acceptance criterion.
 4. Start the stack and run the app (next section).
-5. When you need to know how something works, read [`written_reports/CONTEXT.md`](written_reports/CONTEXT.md).
+5. When you need why something is the way it is, grep [`docs/HISTORY.md`](docs/HISTORY.md) for its id.
 
 ## Run it
 

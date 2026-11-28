@@ -1,32 +1,35 @@
 # CLAUDE.md — japanese-dictionary-services
 
+Read `docs/JUMPPOINT.md` first: it says which docs to read and what to do next.
+
 The read-only dictionary API. Its data is written by the updater in
 `../japanese-dictionary-updater-component`, which has its own `CLAUDE.md` with the same rules.
 
 ## Reading
 
 Read as little as the task needs.
-- **Start of a session:** "Next session" at the top of `written_reports/PLAN.md`.
-- **What to build:** `written_reports/REQUIREMENTS.md`, **only the section or R-IDs** for the
-  task (grep the id). Never read the whole file.
-- **How something works** (architecture, data caveats, module conventions): `written_reports/CONTEXT.md`.
+- **Start of a session:** `docs/JUMPPOINT.md`, then only the phase doc and ids it links.
+- **What to build:** the phase doc `docs/phases/NN-slug/phase.md` and its tasks; in
+  `docs/REQUIREMENTS.md` **only the R-ids** for the task (grep the id). Never read the whole file.
+- **Terms:** `docs/GLOSSARY.md`, whole.
 - **Running, loading data, regenerating seed files:** `README.md`.
-- **An id PLAN.md doesn't list, or the user asks about the past:** `written_reports/HISTORY.md`, by grep
-  only. It is the archive; leave it closed otherwise.
+- **Why something is so, or the user asks about the past:** `docs/HISTORY.md`, by grep only. It
+  is the archive (the old CONTEXT notes on data caveats are there too); leave it closed otherwise.
 
 ## The docs
 
-One purpose per file, each with a budget. Before adding past a budget, cut first.
+The standard `docs/` set (D103). Each doc's shape is its template in the budhilthijm-skills pack.
 
 | File | Holds | Budget |
 |---|---|---|
 | `CLAUDE.md` | These rules and pointers | 80 lines |
 | `README.md` | Index of the docs, return steps, how to run | 100 lines |
-| `written_reports/PLAN.md` | Next session, Docker session, build order, decisions in force, open decisions | 10 KiB |
-| `written_reports/REQUIREMENTS.md` | App-wide requirements; its rows and status tags are the task list (D95) | none |
-| `written_reports/CONTEXT.md` | What the code can't say: why, rules, caveats | 8 KB |
-| `written_reports/HISTORY.md` | Done work, superseded decisions, verification notes. Append-only | none |
-| `written_reports/specs/` | Specs for work in progress, one `<YYYY-MM-DD>-<name>/` folder each with `spec.md` and `issues/`. Gitignored, never committed | none |
+| `docs/JUMPPOINT.md` | Read-first file: read rules, doc index, next phase. Written only by update-jumppoint | its template |
+| `docs/REQUIREMENTS.md` | App-wide requirements with status tags, decisions (`D<n>`), open questions (`O<n>`) | none |
+| `docs/PLAN.md` | Ordered phases of R-ids | 150 lines |
+| `docs/phases/NN-slug/` | `phase.md` (the phase's spec) and `tasks/` | none |
+| `docs/GLOSSARY.md` | One row per project term | ~60 rows |
+| `docs/HISTORY.md` | Append-only: decisions' why, retired text, archived phases | none |
 
 ## Keeping the docs current
 
@@ -34,18 +37,17 @@ Update the docs in the same change as the code. After any change, apply every ro
 
 | When this happens | Update |
 |---|---|
-| A requirement gets built | Its status tag: `🔵` built without Docker, `✅` checked on seed or full data. No task copy elsewhere |
-| A requirement is added, changed or moved between buckets | REQUIREMENTS.md, next free id; ids never change |
-| A decision is made | One line in PLAN.md's table, next free `D<n>`; the options and reasoning go to HISTORY.md |
-| A decision is superseded | Move its row to HISTORY.md word for word, dated |
-| A question needs the user | `O<n>` in PLAN.md with your advice; when answered it becomes a `D<n>` |
-| You learn how something works, or a data caveat | CONTEXT.md |
+| A requirement gets built | Its status tag (and its task's): `🔵` built without Docker, `✅` checked on seed or full data |
+| A requirement is added, changed or moved between buckets | REQUIREMENTS.md, next free id (grep HISTORY too); ids never change, moves retire the old id |
+| A decision is made | One line in REQUIREMENTS.md § Decisions, next free `D<n>`; its why and alternatives go to HISTORY.md |
+| A decision is superseded | Retire its line in place; old text and reason go to HISTORY.md |
+| A question needs the user | `O<n>` in REQUIREMENTS.md with your advice; when answered it becomes a `D<n>` |
+| You learn a data caveat or a project term | GLOSSARY.md for terms; the phase doc for caveats the phase needs |
 | Run steps, ports, scripts or seed files change | README.md "Run it" |
 | A new doc or folder | A row in README.md "The docs", and a return step if a returning reader needs it |
-| This repo needs updater work | An `X<n>` in the updater's PLAN.md, and "blocked by X<n>" on the requirement here. Build it in the same session when the row needs it (D96) |
-| A spec is written | `written_reports/specs/<YYYY-MM-DD>-<name>/spec.md`, with its tickets in `issues/<NN>-<slug>.md` beside it |
-| A step needs Docker and this machine has none | Add it to PLAN.md "Docker session"; the row stays 🔵 (D100) |
-| A session ends | Rewrite PLAN.md "Next session" (15 lines max) so the next session can start from it alone |
+| This repo needs updater work | An `X<n>` (below X101) in the updater's PLAN.md, and "blocked by X<n>" on the requirement here. Build it in the same session when the row needs it (D96) |
+| A step needs Docker and this machine has none | Add it to the phase doc's Further Notes; the row stays 🔵 (D100) |
+| A session ends | Offer to refresh `docs/JUMPPOINT.md` (update-jumppoint) |
 
 Bump `_Last updated_` in each doc you change.
 
@@ -60,7 +62,7 @@ Bump `_Last updated_` in each doc you change.
 - **Write sentences that read on their own.** Ids go at the end as a reference, like "(D12)".
 - **Cross-repo decisions** live in the repo whose code or data they change; the other links to it.
 - **Code comments** explain only what the code can't: a non-obvious reason or a gotcha.
-- **No phases.** Name work by its R-ids; "Next session" says which R-ids it closes.
+- **Work is named by phase and R-ids** (`docs/PLAN.md`).
 
 ## Working
 
