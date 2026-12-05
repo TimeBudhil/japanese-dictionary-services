@@ -6,7 +6,7 @@
 
 **Covers:** R14.1 [migration IT], R14.8 [parser and module IT]
 
-**Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t01`)
+**Status:** `✅` verified (branch `phase/01-name-search-and-integration-tests`)
 
 - [x] The updater's `./mvnw verify` is green.
 - [x] The JMnedict module IT finds the fixture name through both X5 functions.
