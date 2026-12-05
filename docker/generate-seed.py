@@ -62,9 +62,15 @@ NAMES = {
     5543705: "田中: name with kanji",
 }
 
-# Tatoeba sentences whose index_words hit seeded vocab (猫, 食べる). Ids are the
-# Japanese Tatoeba sentence ids, which the updater keys on.
-SENTENCES = [170682, 207310, 193344]
+# Tatoeba sentences whose index_words hit seeded vocab. Ids are the Japanese Tatoeba
+# sentence ids, which the updater keys on.
+SENTENCES = {
+    170682: "index_words hit 猫 and 食べる",
+    207310: "index_words hit 猫 and 食べる",
+    # A `~`-marked good example for 食べる, so R4.2's exampleFor-first order (D97) is
+    # testable on seed data.
+    193344: "index_words hit 食べる, `~`-marked (good example)",
+}
 
 ROOT = Path(__file__).resolve().parent
 
@@ -151,7 +157,7 @@ def main() -> None:
         *[f"--   vocab {i}: {why}" for i, why in VOCAB.items()],
         *[f"--   kanji {c}: {why}" for c, why in KANJI.items()],
         *[f"--   name {i}: {why}" for i, why in NAMES.items()],
-        f"--   sentences {', '.join(map(str, SENTENCES))}: index_words hit seeded vocab (猫, 食べる)",
+        *[f"--   sentence {i}: {why}" for i, why in SENTENCES.items()],
         "",
         "begin;",
         "",
