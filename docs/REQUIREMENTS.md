@@ -50,7 +50,7 @@ _Module: `names`_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
-| R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `🔵` `NamesModuleIT` written; needs `schema.sql` regenerated with X5 (V5) on a Docker machine |
+| R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `⬜` |
 
 ### R4: Example sentences `⬜`
 
@@ -180,7 +180,7 @@ _Updater: spokes as listed_
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
 | R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `⬜` decision pending |
 | R14.7 | New spoke `furigana`: import JmdictFurigana, keyed by `ent_seq` plus the writing and reading, for R9 | Every common vocab writing that contains kanji has segments | `⬜` (licence check against U12 first, O17) |
-| R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `⬜` |
+| R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `🟡` |
 
 ### R15: Deployment `🟡`
 
