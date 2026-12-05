@@ -6,7 +6,7 @@
 
 **Covers:** R3.2, N1.5
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t04`)
 
 - [ ] `./mvnw test` stays green with no Docker needed (N1.4).
 - [ ] `./mvnw verify` locally runs NamesModuleIT, VocabularyModuleIT and KanjiModuleIT, all green.

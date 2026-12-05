@@ -50,7 +50,7 @@ _Module: `names`_
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
 | R3.1 | `GET /api/v1/names/{entSeq}` returns a name with its writings, readings, types and translations in JMnedict order | Seed name 5543705 (田中) returns 200. An unknown id returns 404 | `✅` |
-| R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `⬜` |
+| R3.2 | `GET /api/v1/names?q=` searches in tiers: exact (writing, reading or whole translation, any case) > prefix > a later translation word starts with q. Then by id, with no retired names (D90) | `q=田中` on seed data returns 200 with 5543705 first | `🟡` |
 
 ### R4: Example sentences `⬜`
 
@@ -359,7 +359,7 @@ _Front-end_
 | N1.2 | Detail endpoints are at least as fast | p95 < 500 ms on the full load | `⬜` |
 | N1.3 | Each module stays inside its boundary (D9, D37) | `ApplicationModules.verify()` passes in `./mvnw test` | `✅` |
 | N1.4 | Every endpoint has a controller test with the real security configs (D93) | `./mvnw test` is green, with no Docker needed | `✅` |
-| N1.5 | Every module has an integration test against seed data (Testcontainers) (D93, D99). `vocabulary` is covered by `VocabularyModuleIT`, `names` by `NamesModuleIT` and `kanji` by `KanjiModuleIT` (not yet run) | `./mvnw verify` is green on CI | `🔵` |
+| N1.5 | Every module has an integration test against seed data (Testcontainers) (D93, D99). `vocabulary` is covered by `VocabularyModuleIT`, `names` by `NamesModuleIT` and `kanji` by `KanjiModuleIT` (not yet run) | `./mvnw verify` is green on CI | `🟡` |
 | N1.6 | In production it reads with a read-only ES key as well as the read-only DB role (D23) | An index or delete call with the production key returns 403 | `⬜` |
 | N1.7 | API tasks are stateless, so more of them can run behind a load balancer | Two tasks serve the same results, with no sticky sessions | `⬜` |
 | N1.8 | End-to-end tests run against the containerized stack: this service's image (R15.1) with Postgres and ES on seed data (D101) | The stack starts from images and an e2e suite over HTTP is green on CI | `⬜` |
