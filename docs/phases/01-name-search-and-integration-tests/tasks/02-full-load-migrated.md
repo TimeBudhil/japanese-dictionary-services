@@ -6,7 +6,7 @@
 
 **Covers:** R14.1, R14.8 [full load]
 
-**Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t02`)
+**Status:** `✅` verified (branch `phase/01-name-search-and-integration-tests`)
 
 - [x] Flyway's history on the fresh full load shows V1–V5 applied, all successful.
 - [x] The tatoeba feed completes, and full-load `example-sentence` documents carry `headwords` and `exampleFor` (both keyword fields in the index mapping).
