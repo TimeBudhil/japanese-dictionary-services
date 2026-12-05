@@ -6,7 +6,7 @@
 
 **Covers:** R14.1, R14.8 [full load]
 
-**Status:** `⬜` ready
+**Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t02`)
 
 - [ ] Flyway's history on the restored snapshot shows V5 applied, and no other migration re-ran.
 - [ ] The tatoeba feed re-run completes, and full-load `example-sentence` documents carry `headwords` and `exampleFor`.
