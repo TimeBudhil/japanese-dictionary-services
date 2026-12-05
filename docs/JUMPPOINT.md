@@ -2,17 +2,18 @@
 
 Read this first, every session. It points to the rest; read only what the task needs.
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-05_
 
 ## Next
 
-- **Phase 01: Name search and integration tests:** `⬜`, blocked by nothing (needs a Docker machine). Closes R3.2, R14.1, R14.8; checks N1.5. See [PLAN.md § 01](PLAN.md#01-name-search-and-integration-tests).
-- **Next action:** frontier task [01: Updater ITs green](phases/01-name-search-and-integration-tests/tasks/01-updater-its-green.md), then run `implement-phase` on phase 01. Context: [phases/01-name-search-and-integration-tests/phase.md](phases/01-name-search-and-integration-tests/phase.md).
-- **After that:** 01 unblocks 07 (Japanese analyzers). 02–05 run in order and can run beside 01 and 07; once 04 is done, 08 and 10 can run beside 05, and once 05 is done, 09 too.
+- **Phase 02: Normalization and parsing:** `⬜`, blocked by nothing. Closes R5.1–R5.4, R6.1–R6.4. See [PLAN.md § 02](PLAN.md#02-normalization-and-parsing).
+- **Next action:** no phase doc yet: run `to-phase-doc` on phase 02 (`/to-phase-doc 02`), then `to-tasks`. Decide O2 before R5 and O1 before R6.
+- **After that:** 03 Search and ranking (needs 02), then 04 and 05 in order (02–05 run in order). Phase 07 Japanese analyzers is unblocked now (01 is `✅`) and can run beside 02–05 on a Docker machine; once 04 is done, 08 and 10 can run beside 05, and once 05 is done, 09 too.
 
 ## Open questions
 
-None blocking.
+- [O1](REQUIREMENTS.md#open-questions): tokenizer / deinflection library, decide before R6.
+- [O2](REQUIREMENTS.md#open-questions): normalization own code or a library, decide before R5.
 
 ## Read rules
 
@@ -44,4 +45,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 01 has a folder: phase doc and 4 tasks, all `⬜`. |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: phase 01 is archived and no other phase has a doc yet. |
