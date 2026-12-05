@@ -899,3 +899,50 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 
 - **R14.1:** now: X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | criterion: A name search takes at most 40 ms on the full load. Faster is never a failure; the 3 ms floor was only the range seen when X5 was specced, and phase 01's full-load run measured 1.5–3.4 ms.
 - **R14.1 old text:** X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | criterion: A name search takes 3–40 ms on the full load
+
+## 2026-12-05: Grilled the next phases (D104–D115, O1, O2, O3, O17, O18, R2.5, R5.2, R5.3, R6.1, R6.2, R7.1, R7.7, R8.4, R14.4, R14.7, R20.5, R20.7, R21.1, R21.3, R25.1, S2, S3, S20)
+
+- **D104:** Normalization is own table-driven code (closes O2). No dependency, and we control Hepburn/wāpuro edge cases. Rejected: ICU4J transliterator (big, its rules differ from wāpuro input), a Java port of WanaKana.
+- **D105:** Kuromoji (IPADIC) splits; own rule table deinflects and names the chain (closes O1). Naming the chain needs rules anyway, and Kuromoji matches the ES analyzer X2 adds, so splits agree. Rejected: Sudachi (ES side would need its plugin), no tokenizer (weak splits for R4.5 and R9.2).
+- **D106:** JmdictFurigana is the furigana source (closes O17). Checked 2026-12-05: README says the data is CC BY-SA like JMdict (MIT covers the code), public JSON/text download, a release on the 25th of each month; entries are keyed by writing + reading with no `ent_seq`, so R14.7 now matches on those. Rejected: none considered.
+- **D107:** Input language `lang=auto|ja|en`, auto reading ambiguous ASCII as English, plus a toggle. The user wants to choose Japanese or English, with English preferred when ambiguous. Rejected: search both and merge, prefer romaji, toggle only with no auto.
+- **D108:** Next.js + React + TypeScript, static export on S3 + CloudFront with rewrites to shell pages (closes O18). The user chose Next.js; static export keeps X109 and the cheap host while keeping clean shareable URLs. Rejected: query-string URLs, Next.js server (SSR) which retires X109 and adds a service; Vue, SvelteKit.
+- **D109:** Eras Meiji–Reiwa with 元年 and rejection past an era's end; numerals to 兆 with mixed and 〇 forms. Accepted advice: covers modern dates and everyday numbers. The user noted a converter tool can be an option (S2 widened). Rejected: none.
+- **D110:** Deinflection scope (verbs, i/na-adjectives, the listed forms, chains of 5, no lexical keigo). Accepted advice: covers learner input; lexical keigo are separate dictionary words. Rejected: none.
+- **D111:** OpenJLPT is the word-level JLPT source (closes O3). The user asked for alternatives to tanos; OpenJLPT is CC BY-SA 4.0, Waller-derived, carries `jmdict_id` (99.7% linked) and ships JSON per level; it's young (14 commits, last 2026-10-02), so pin a release. Rejected: open-anki-jlpt-decks (MIT, no JMdict ids, last commit 2025-08), jlpt-vocab-api (no licence), tanos.co.uk directly (licence unreachable).
+- **D112:** No name detection; the learner picks the type, default vocabulary + kanji; type #tags and filter #tags. The user: "it should be togglable between Name, Sentences, Vocabulary, Kanji/Radicals … sentence search … by adding #sentences (just like jisho.org)". Rejected: heuristic name detection, all types by default, vocabulary-only default, type #tags only.
+- **D113:** Kanji text search by meaning, readings and characters (new R2.5). The user asked for meaning and kanji, and accepted readings. Rejected: characters only, Stretch.
+- **D114:** Handwriting is KanjiCanvas (MIT) in the browser; S3 moves to In-Scope as R21.3. The user asked for jisho's draw tool; client-side needs no backend and costs nothing. Rejected: own matcher on KanjiVG paths in a `handwriting` module, Zinnia/Tomoe via WASM (LGPL-2.1 model, no maintained build).
+- **D115:** Drawing pad and radical picker are buttons beside the search box that insert kanji into it. Like jisho; search still runs on Enter (X110). Rejected: a separate kanji-tools page.
+- **R6.1 old text:** Detects the input type: English, romaji, Japanese, or likely name | `eat`→English, `taberu`→romaji, `食べる`→Japanese
+- **R5.2 old text:** Converts era years to Gregorian years and back | 令和7年 ↔ 2025, 平成元年 → 1989
+- **R5.3 old text:** Converts kanji numerals to digits and back, including 万 and 億 | 二千二十五 ↔ 2025, 三億 → 300000000
+- **R6.2 old text:** Deinflects a word to its dictionary form and names the chain of inflections | 食べられなかった → 食べる (potential + negative + past)
+- **R7.1 old text:** `GET /api/v1/search?q=&types=vocabulary,kanji,names,sentences&page=&size=` returns ranked results across types | `types=kanji` returns only kanji. An unknown type returns 400
+- **R8.4 old text:** Words by JLPT level | N5 list is non-empty and every entry has `jlpt=5` | blocked by O3, X6
+- **R14.4 old text:** X6 (new spoke): word-level JLPT, for R8.4 | Vocab rows carry a JLPT level from the chosen list | blocked by O3
+- **R14.7 old text:** New spoke `furigana`: import JmdictFurigana, keyed by `ent_seq` plus the writing and reading, for R9 | Every common vocab writing that contains kanji has segments | licence check against U12 first, O17
+- **R20.5 old text:** `#tag` words in the search box are sent as the `tags=` parameter (R7.5) | `#slang やば` sends `q=やば&tags=slang`
+- **R21.1 old text:** A radical picker, grouped by stroke count (R2.4), runs a radical search (R2.2) | Picking 化 and 木 shows 休 and 体
+- **R25.1 old text:** criterion listed EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba and JmdictFurigana; now adds OpenJLPT and KanjiCanvas
+- **S2 old text:** Normalization and parsing endpoints (`normalization`, `parsing`): public HTTP endpoints for the APIs in R5 and R6. _Why stretch:_ `search` only needs the Java APIs.
+- **S3:** retired, moved to In-Scope as R21.3 (D114). Old text: Handwriting kanji search (new module `handwriting`, or recognition in the front-end): draw a kanji and get candidates from its strokes. _Why stretch:_ radical search covers the need.
+- **S20 old text:** Handwriting input, OCR and mastery-map UIs (front-end) for S3, S4 and S6.
+- **New:** R2.5 (kanji text search), R7.7 (`lang`), R20.7 (type selector, language toggle, tool buttons), R21.3 (drawing pad). PLAN: R2.5 and R7.7 join phase 03; R20.7 and R21.3 join phase 10.
+- **Closed:** O1 → D105, O2 → D104, O3 → D111, O17 → D106, O18 → D108.
+
+## 2026-12-05: Decisions for phase 02 (D107, D116, D117, D118, D119, D120, D121, R5.1, R6.1, R7.7, R20.7)
+
+- **D107:** retired, replaced by D116. Old text: Input language is `lang=auto|ja|en`, default `auto`; `auto` reads ambiguous ASCII as English and reports the Japanese reading as an alternative; the search box has an Auto | Japanese | English toggle
+- **D116:** Romaji first in `auto`, double quotes force English, English offered as the alternative. Telling `sake` (ambiguous) from `taberu` (romaji) needed an English word list; the user asked how jisho does it. Jisho's docs (jisho.org/docs, checked 2026-12-05) say Latin letters are converted to kana automatically and quotes force English (`"date"`); its beta fixes some romaji-looking English words (tide) without saying how. The user chose jisho's way. Rejected: a bundled SCOWL English word list, JMdict gloss words through VocabularyApi (parsing would need ES), an updater-made gloss list.
+- **D117:** Lucene `lucene-analysis-kuromoji`, pinned to the ES server's Lucene major. Maintained, and its splits match the ES kuromoji analyzer X2 adds. Rejected: Atilika kuromoji-ipadic (unmaintained since 2016).
+- **D118:** Words merge auxiliaries and て/た endings into the preceding verb or adjective, with surface, dictionary form and reading. R4.5 links words to vocab and R9.2 puts furigana on them; raw morphemes like まし link to nothing. Rejected: raw Kuromoji tokens.
+- **D119:** Deinflection returns every candidate chain, shortest first, with its assumed word class; `search` filters by vocabulary + POS. られる is both potential and passive, so one guess loses matches. Rejected: one best chain by fixed preference.
+- **D120:** Main kana spelling plus alternatives (zu → ず, alt づ); `search` tries alternatives only on no results, like jisho's beta. Rejected: main spelling only.
+- **D121:** Phase 02 tests are plain JUnit table tests through the two APIs plus `ModularityTests`. They catch every acceptance case with no Docker, so rows can reach ✅ here. Rejected: `@ApplicationModuleTest` slices (slower, no extra coverage now).
+- **R5.1 old text:** Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう
+- **R6.1 old text:** Detects the input type: English, romaji or Japanese. ASCII that is both valid romaji and an English word is marked ambiguous. There is no name detection: the learner picks the type (D112) | `eat`→English, `taberu`→romaji, `食べる`→Japanese, `sake`→ambiguous
+- **R7.7 old text:** `lang=auto|ja|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1, reading ambiguous input as English and reporting the Japanese reading as an alternative (D107) | `q=sake` returns English matches and reports さけ as an alternative. `q=sake&lang=ja` searches さけ. `lang=fr` returns 400
+- **R20.7 old criterion:** Picking Names sends `types=names`. Picking Japanese sends `lang=ja`. An ambiguous result offers a one-click "search as Japanese" (cited D107)
+- **D122:** Romaji converts to hiragana only. R5.1's examples are hiragana and katakana words match once X2's kana variants land. Rejected: uppercase → katakana (clashes with capitalized romaji like `Taberu`).
+- **D123:** An era-change year converts to both era readings. Neither date is lost in search. Rejected: the later era only.
