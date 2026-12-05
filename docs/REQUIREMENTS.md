@@ -32,7 +32,7 @@ _Module: `vocabulary`_
 | R1.4 | Japanese matches tokens and kana variants, and English has an exact tier | `q=cat` ranks entries whose gloss is exactly "cat" first | `⬜` blocked by X2 |
 | R1.5 | "Words using this kanji": active words whose writing contains a given kanji, common words first, paged | `containsKanji=猫` on seed data returns 猫 and 猫タワー, with 猫 (common) first | `⬜` |
 
-### R2: Kanji and radicals `✅`
+### R2: Kanji and radicals `🟡`
 
 _Module: `kanji`_
 
@@ -42,6 +42,7 @@ _Module: `kanji`_
 | R2.2 | Radical search returns kanji containing **all** the selected radicals, ordered by strokes, then frequency (unranked last), then character. It is paged, with no bare rows or retired kanji (D84) | 化 + 木 returns 休 and 体, in that order | `✅` |
 | R2.3 | Radical search filters `strokes` (exact), `grade` and `joyo`, combined with AND (D89) | `strokes=11&joyo=true` returns only 11-stroke jōyō kanji | `✅` |
 | R2.4 | `GET /api/v1/radicals` returns all radicals grouped by stroke count, with kanji counts, not paged (D87) | The response has one group per stroke count. Each radical's count equals its kanji in the data | `✅` |
+| R2.5 | `GET /api/v1/kanji?q=` finds kanji by English meaning, by on or kun reading (kana, or romaji through `normalization`), or by the kanji characters in `q`. Tiers are exact > prefix, then frequency. It is paged, with no bare rows or retired kanji (D113) | `q=cat` and `q=ねこ` each return 猫 first. `q=日本語` returns 日, 本 and 語 | `⬜` |
 
 ### R3: Names `✅`
 
@@ -66,23 +67,23 @@ _Module: `sentences`_
 
 ### R5: Input normalization `⬜`
 
-_Module: `normalization` · blocked by O2_
+_Module: `normalization` · own table-driven code (D104)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう | `⬜` |
-| R5.2 | Converts era years to Gregorian years and back | 令和7年 ↔ 2025, 平成元年 → 1989 | `⬜` |
-| R5.3 | Converts kanji numerals to digits and back, including 万 and 億 | 二千二十五 ↔ 2025, 三億 → 300000000 | `⬜` |
+| R5.1 | Converts romaji to kana in Hepburn and wāpuro spellings: ん before a vowel or y, っ from doubled consonants, long vowels. Spellings with two kana forms return a main form plus alternatives (D120) | `konnichiha`→こんにちは, `kan'i`→かんい, `gakkou`→がっこう, `tōkyō`→とうきょう, `zu`→ず with alternative づ | `⬜` |
+| R5.2 | Converts era years to Gregorian years and back, for the Meiji to Reiwa eras, including 元年. A year past its era's end is rejected (D109) | 令和7年 ↔ 2025, 平成元年 → 1989. 平成40年 is rejected | `⬜` |
+| R5.3 | Converts kanji numerals to digits and back, up to 兆, including mixed forms and 〇-style digits. No decimals (D109) | 二千二十五 ↔ 2025, 三億 → 300000000, 2万5千 → 25000, 二〇二五 → 2025 | `⬜` |
 | R5.4 | `NormalizationApi` is the only entry point other modules use | `verify()` passes. Unit tests cover each table | `⬜` |
 
 ### R6: Input parsing `⬜`
 
-_Module: `parsing` · blocked by O1_
+_Module: `parsing` · Kuromoji + own deinflector (D105)_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R6.1 | Detects the input type: English, romaji, Japanese, or likely name | `eat`→English, `taberu`→romaji, `食べる`→Japanese | `⬜` |
-| R6.2 | Deinflects a word to its dictionary form and names the chain of inflections | 食べられなかった → 食べる (potential + negative + past) | `⬜` |
+| R6.1 | Detects the input type: English, romaji or Japanese. ASCII that is valid romaji is romaji unless it's in double quotes; other ASCII is English. There is no name detection: the learner picks the type (D112, D116) | `eat`→English, `taberu`→romaji, `sake`→romaji, `"sake"`→English, `食べる`→Japanese | `⬜` |
+| R6.2 | Deinflects a word to its dictionary form and names the chain of inflections, for the forms in D110, up to 5 steps | 食べられなかった → 食べる (potential + negative + past). 行かせられたくない → 行く (causative-passive + たい + negative) | `⬜` |
 | R6.3 | Splits a sentence into words | 私は学生です → 私 / は / 学生 / です | `⬜` |
 | R6.4 | `ParsingApi` is the only entry point other modules use | `verify()` passes | `⬜` |
 
@@ -92,12 +93,13 @@ _Module: `search`_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R7.1 | `GET /api/v1/search?q=&types=vocabulary,kanji,names,sentences&page=&size=` returns ranked results across types | `types=kanji` returns only kanji. An unknown type returns 400 | `⬜` |
+| R7.1 | `GET /api/v1/search?q=&types=vocabulary,kanji,names,sentences&page=&size=` returns ranked results across types. With no `types`, it searches vocabulary and kanji (D112) | `types=kanji` returns only kanji. No `types` returns only vocabulary and kanji. An unknown type returns 400 | `⬜` |
 | R7.2 | The flow is: detect input → normalize → deinflect → call each module's API. It never reads another module's tables (D10) | `tabenakatta` finds 食べる. `verify()` passes | `⬜` |
 | R7.3 | One deterministic ranking: tier (exact > deinflected > prefix > partial), then common/frequency, then type, adjusted by input type (D17) | Plain unit tests of the comparator. The same query always gives the same order | `⬜` |
 | R7.4 | Never returns retired entries (D76) | Searching a retired entry's headword doesn't return it | `⬜` |
 | R7.5 | Tag filter as a `tags=` parameter (POS or misc codes, combined with AND), with or without `q` | `tags=slang` returns only words tagged slang. An unknown tag returns 400 | `⬜` blocked by X10 |
 | R7.6 | The response says how the input was read: input type, normalized form, and the deinflected forms tried | `q=tabenakatta` reports romaji → たべなかった → 食べる (negative + past), even when there are no results | `⬜` |
+| R7.7 | `lang=auto\|ja\|en` (default `auto`) sets the input language. `ja` always converts romaji to kana, `en` never converts, and `auto` uses R6.1. When `auto` converts, the response offers the English search as an alternative (D116) | `q=sake` searches さけ and offers English. `q="sake"` and `q=sake&lang=en` search English. `lang=fr` returns 400 | `⬜` |
 
 ### R8: Premade lists `⬜`
 
@@ -108,7 +110,7 @@ _Module: `lists`_
 | R8.1 | `GET /api/v1/lists` returns the catalogue, and `GET /api/v1/lists/{id}` a paged list. Read-only (D11) | An unknown list id returns 404 | `⬜` |
 | R8.2 | Lists built from current data: common words, by POS, expressions, slang (misc tag), and kanji by grade, jōyō, old JLPT or frequency | Every entry in "jōyō grade 1" has `grade=1` | `⬜` |
 | R8.3 | Subject and dialect lists | `field=medicine` lists only words tagged with that subject | `⬜` blocked by X3 |
-| R8.4 | Words by JLPT level | N5 list is non-empty and every entry has `jlpt=5` | `⬜` blocked by O3, X6 |
+| R8.4 | Words by JLPT level, from OpenJLPT (D111) | N5 list is non-empty and every entry has `jlpt=5` | `⬜` blocked by X6 |
 
 ### R9: Furigana `⬜`
 
@@ -176,10 +178,10 @@ _Updater: spokes as listed_
 | R14.1 | X5: `pg_trgm`, two functions and two trigram indexes on `name_entry` (spec in the updater's PLAN), for R3.2 | A name search takes at most 40 ms on the full load | `✅` |
 | R14.2 | X2 (`jmdict`, `tatoeba`): kuromoji + ICU multi-fields, plus a keyword subfield on `glosses`, for R1.4 and R4.3 | The ES mapping has the fields, and an exact gloss query matches | `⬜` |
 | R14.3 | X3 (`jmdict`): store `<field>` and `<dial>` tags with order columns, for R8.3 | Rows exist after a re-import, in JMdict order | `⬜` |
-| R14.4 | X6 (new spoke): word-level JLPT, for R8.4 | Vocab rows carry a JLPT level from the chosen list | `⬜` blocked by O3 |
+| R14.4 | X6 (new spoke `jlpt`): word-level JLPT from OpenJLPT (CC BY-SA 4.0), pinned to a release and joined on its `jmdict_id`, for R8.4 (D111) | Vocab rows carry a JLPT level. A `jmdict_id` with no vocab row is logged and skipped | `⬜` |
 | R14.5 | X8: keep upstream order for X3's new tables | Order columns exist | `✅` kanji and names checked; X3's tables get order columns as part of R14.3 |
 | R14.6 | X10 (`jmdict`): store POS and misc as JMdict codes, for R7.5 | Rows hold `n`, `v1`, not expanded text | `⬜` decision pending |
-| R14.7 | New spoke `furigana`: import JmdictFurigana, keyed by `ent_seq` plus the writing and reading, for R9 | Every common vocab writing that contains kanji has segments | `⬜` (licence check against U12 first, O17) |
+| R14.7 | New spoke `furigana`: import JmdictFurigana (CC BY-SA, monthly release). Its entries have no `ent_seq`, so they are matched to vocab by writing + reading, for R9 (D106) | Every common vocab writing that contains kanji has segments | `⬜` |
 | R14.8 | X12 (`tatoeba`): `headwords` and `exampleFor` keyword arrays on the `example-sentence` document, parsed from `index_words`, for R4.2 (D97) | Seed sentence 170682 has `headwords` 最近, 猫, は, 鼠, を, 食べる | `✅` |
 
 ### R15: Deployment `🟡`
@@ -247,8 +249,9 @@ _Front-end_
 | R20.2 | Detail pages for words, kanji, names and sentences | Each has a shareable URL that loads directly | `⬜` |
 | R20.3 | Word pages show example sentences (R4) | 食べる's page lists sentences that contain it | `⬜` |
 | R20.4 | Errors and slow responses each show a clear state | A forced 500 shows an error message, not a blank page. A response delayed over 1 s shows a loading indicator | `⬜` |
-| R20.5 | `#tag` words in the search box are sent as the `tags=` parameter (R7.5) | `#slang やば` sends `q=やば&tags=slang` | `⬜` |
+| R20.5 | `#words`, `#kanji`, `#names` and `#sentences` in the search box set `types=`. Any other `#tag` is sent as `tags=` (R7.5) (D112) | `食べる #sentences` sends `q=食べる&types=sentences`. `#slang やば` sends `q=やば&tags=slang` | `⬜` |
 | R20.6 | An empty result explains how the input was read (R7.6) and suggests other types or spellings | `tabenakatta` with no results shows "searched 食べる (negative + past) from たべなかった" | `⬜` |
+| R20.7 | The search box has a type selector (Vocabulary, Kanji/Radicals, Names, Sentences; none picked shows vocabulary + kanji), an Auto \| Japanese \| English toggle sent as `lang` (R7.7), and buttons for the drawing pad (R21.3) and the radical picker (R21.1) (D112, D115, D116) | Picking Names sends `types=names`. Picking English sends `lang=en`. A converted romaji search offers a one-click "search as English" | `⬜` |
 
 ### R21: Kanji tools `⬜`
 
@@ -256,8 +259,9 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R21.1 | A radical picker, grouped by stroke count (R2.4), runs a radical search (R2.2) | Picking 化 and 木 shows 休 and 体 | `⬜` |
+| R21.1 | A radical picker, opened from a button beside the search box and grouped by stroke count (R2.4), runs a radical search (R2.2). Clicking a result inserts it into the search box (D115) | Picking 化 and 木 shows 休 and 体. Clicking 休 puts it in the search box, with no search until Enter | `⬜` |
 | R21.2 | Kanji pages show the stroke order from the KanjiVG paths | The strokes draw in order | `⬜` |
+| R21.3 | A drawing pad, opened from a button beside the search box, recognizes a drawn kanji in the browser with KanjiCanvas and lists candidates. Clicking one inserts it into the search box. No request is sent while drawing (was S3) (D114, D115) | Drawing 猫 lists 猫 among the first 10 candidates. Drawing makes no network request | `⬜` |
 
 ### R22: Search history on the device `⬜`
 
@@ -292,7 +296,7 @@ _Front-end_
 
 | ID | Requirement | Acceptance criterion | Status |
 |----|-------------|----------------------|--------|
-| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba and JmdictFurigana, with licence links | `⬜` |
+| R25.1 | An about page credits every data source with its licence, plus contact information | It lists EDRDG (JMdict, JMnedict, KanjiDic2, RADKFILE), KanjiVG, Tatoeba, JmdictFurigana, OpenJLPT and KanjiCanvas, with licence links | `⬜` |
 
 ### R26: Cross-links between pages `⬜`
 
@@ -308,8 +312,8 @@ _Front-end_
 ## Stretch
 
 - **S1: Radical picker grey-out** (`kanji`): `GET /api/v1/radicals?selected=…` marks radicals that can't combine with the selection. _Why stretch:_ the picker works without it.
-- **S2: Normalization and parsing endpoints** (`normalization`, `parsing`): public HTTP endpoints for the APIs in R5 and R6. _Why stretch:_ `search` only needs the Java APIs.
-- **S3: Handwriting kanji search** (new module `handwriting`, or recognition in the front-end): draw a kanji and get candidates from its strokes. _Why stretch:_ radical search covers the need.
+- **S2: Normalization and parsing endpoints, and a converter page** (`normalization`, `parsing`, front-end): public HTTP endpoints for the APIs in R5 and R6, and a front-end page that converts era years, kanji numerals and romaji with them. _Why stretch:_ `search` only needs the Java APIs and already applies the conversions.
+- **S3:** _Retired 2026-12-05: moved to In-Scope as R21.3 (D114)._
 - **S4: OCR from image** (new module `ocr`): photo → text → `search`. _Why stretch:_ it needs an OCR engine or a paid service.
 - **S5: Slang dataset** (`lists`, plus a new updater spoke). _Why stretch:_ there is no openly licensed source yet (U12).
 - **S6: Kanji mastery map** (front-end, or the user service): a grid of the kanji a user knows, possibly from Anki data. _Why stretch:_ it depends on user data.
@@ -326,7 +330,7 @@ _Front-end_
 - **S17: Mobile app** (React Native or Flutter), keeping lists in SQLite on the device. It's the home for offline mode (S18). _Why stretch:_ the web SPA works on phones first.
 - **S18: Offline mode** in the mobile app: a downloadable SQLite copy of the dictionary. _Why stretch:_ too large for a browser, and the data export needs design.
 - **S19: Onboarding tour and preferences page** (front-end). _Why stretch:_ not needed to search.
-- **S20: Handwriting input, OCR and mastery-map UIs** (front-end) for S3, S4 and S6.
+- **S20: OCR and mastery-map UIs** (front-end) for S4 and S6. Handwriting input moved to R21.3.
 - **S21: Immersion resource recommendations** by level (front-end). _Why stretch:_ there is no source yet.
 - **S22: Accounts and list sync** (user service, was R16): learners sign in with Cognito (email + password) and their device lists sync to the user service. Spring Boot + Postgres, in its own database and login, never touching dictionary tables. When it's built, these come with it: every endpoint requires a valid access token; a user can delete their account and all its data; a user sees only their own lists; data is encrypted in transit and at rest (was N3.1); daily backups are kept 7 days (was N3.2); it has integration tests (was N3.4). Sign-in screens come with it (was R23.1). _Why stretch:_ local lists cover one device.
 - **S23: Did-you-mean spelling suggestions** (`search`): fuzzy suggestions when nothing matches. _Why stretch:_ R7.6 already explains an empty result.
@@ -462,14 +466,29 @@ _Skipped areas:_ usability: covered by the front-end requirements and N4.1, data
 - **D101:** The five-step build order, now PLAN phases 02–06
 - **D102:** _Retired 2026-11-26: replaced by D103._
 - **D103:** Docs follow the standard `docs/` set: REQUIREMENTS, GLOSSARY, PLAN with `phases/`, HISTORY and JUMPPOINT; REQUIREMENTS rows and phase task files are the task list (replaces D78, D95, D102)
+- **D104:** Normalization is our own table-driven code, with unit tests per table (was O2)
+- **D105:** Parsing splits sentences with Lucene Kuromoji (IPADIC) and deinflects with our own rule table that names the chain (was O1)
+- **D106:** Furigana comes from JmdictFurigana (CC BY-SA, monthly releases); the `furigana` spoke matches its entries to vocab by writing + reading (was O17)
+- **D107:** _Retired 2026-12-05: replaced by D116._
+- **D108:** Front-end is Next.js + React + TypeScript as a static export on S3 + CloudFront; CloudFront rewrites `/word/*`, `/kanji/*`, `/name/*` and `/sentence/*` to client-rendered shells (X109 holds) (was O18)
+- **D109:** Era years cover Meiji to Reiwa, including 元年, and reject years past an era's end; kanji numerals go up to 兆, with mixed and 〇-style forms and no decimals
+- **D110:** Deinflection covers godan, ichidan, する and 来る verbs and i- and na-adjectives: negative, past, te, potential, passive, causative, causative-passive, volitional, imperative, ば and たら conditionals, たい, ている/てる and ます; chains of up to 5; lexical keigo is out
+- **D111:** Word-level JLPT comes from OpenJLPT (CC BY-SA 4.0, Waller-derived), pinned to a release and joined on its `jmdict_id` (was O3)
+- **D112:** No name detection: the learner picks the type (Vocabulary, Kanji/Radicals, Names, Sentences); none picked means vocabulary + kanji; `#words`, `#kanji`, `#names` and `#sentences` pick the type, and other `#tags` filter
+- **D113:** Kanji text search matches English meaning, on and kun readings, and the kanji characters in the query
+- **D114:** Handwriting recognition runs in the browser with KanjiCanvas (MIT); no backend module
+- **D115:** The drawing pad and the radical picker open from buttons beside the search box and insert the chosen kanji into it; search still runs on Enter
+- **D116:** Input language is `lang=auto|ja|en`, default `auto`, romaji first like jisho: in `auto`, ASCII that is valid romaji is romaji unless it's in double quotes; the response offers the English search as an alternative; the search box has an Auto | Japanese | English toggle (replaces D107)
+- **D117:** Kuromoji is Lucene's `lucene-analysis-kuromoji` (IPADIC), pinned to the Lucene major the ES 9 server uses
+- **D118:** A word from sentence splitting merges auxiliaries and て/た endings into the verb or adjective before it, and carries its surface, dictionary form and reading
+- **D119:** Deinflection returns every candidate dictionary form with its chain and the word class it assumes, shortest chain first; `search` keeps those that exist in vocabulary with a matching POS
+- **D120:** Romaji with two kana spellings (zu, ji, long vowels) converts to a main spelling plus alternatives; `search` tries the alternatives only when the main spelling finds nothing
+- **D121:** Phase 02's checks are plain JUnit table tests through `NormalizationApi` and `ParsingApi`, plus `ModularityTests`; no Spring context, no Docker
+- **D122:** Romaji converts to hiragana only, whatever the case of the input
+- **D123:** A Gregorian year in an era change converts to both era readings (1989 → 昭和64年 and 平成元年)
 
 ## Open Questions
 
-- **O1:** Tokenizer / deinflection library (advice: Lucene Kuromoji + a rule-based deinflector): decide before R6.
-- **O2:** Normalization: own code or a library (advice: own, table-driven, unit-tested): decide before R5.
-- **O3:** Word-level JLPT source, since no official list exists (advice: a community list; needs an updater spoke, X6): decide before R8.4.
 - **O4:** Deployment: hosting shape (Fargate + Elastic Cloud, or one box with Compose), hosted ES (must speak 9.x), CI/CD, tracing, and the final budget (tentative $100–200/month) (advice: decide with the updater): after every application runs in a container. It affects R15, N5.1, N5.6 and U15.
 - **O16:** Observability design (N2.4, N2.6; U16 is decided): OpenTelemetry vs Elastic APM, log shipping, JSON logs, dashboards: needs its own design session, with the updater.
-- **O17:** JmdictFurigana licence and format: check it against U12 before R14.7.
-- **O18:** Front-end framework: React is assumed. Confirm when the repo is created.
 - **O19:** Rate limit numbers for N5.2: decide at deploy time (O4).

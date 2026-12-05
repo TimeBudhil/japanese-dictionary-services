@@ -11,14 +11,14 @@ _Last updated: 2026-12-05_
 | 00 | Done before this plan | R1.1–R1.3, R2, R3.1, R11, R12.1–R12.5, R13.1, R14.5 | N1.3, N1.4, N2.5 | none | `✅` |
 | 01 | Name search and integration tests | R3.2, R14.1, R14.8 | N1.5 | none | `✅` |
 | 02 | Normalization and parsing | R5.1–R5.4, R6.1–R6.4 | none | none | `⬜` |
-| 03 | Search and ranking | R7.1–R7.6, R1.5, R14.6 | none | 02 | `⬜` |
+| 03 | Search and ranking | R7.1–R7.7, R1.5, R2.5, R14.6 | none | 02 | `⬜` |
 | 04 | Sentences | R4.1–R4.5 | none | 02, 03 | `⬜` |
 | 05 | Lists and word of the day | R8.1–R8.3, R14.3, R10.1 | none | 04 | `⬜` |
 | 06 | Containerized stack | R15.1 | N1.8, N1.1, N1.2 | 01, 05, 07, 08, 09, 11, 12 | `⬜` |
 | 07 | Japanese analyzers | R14.2, R1.4 | none | 01 | `⬜` |
 | 08 | Furigana | R14.7, R9.1–R9.2 | none | 04 | `⬜` |
 | 09 | JLPT lists | R14.4, R8.4 | none | 05 | `⬜` |
-| 10 | Front-end: search and pages | R20.1–R20.6, R21.1–R21.2, R22.1, R25.1, R26.1–R26.4 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | 03, 04 | `⬜` |
+| 10 | Front-end: search and pages | R20.1–R20.7, R21.1–R21.3, R22.1, R25.1, R26.1–R26.4 | N4.1, N4.2, N4.3, N4.5, N5.3, N5.4, N5.5 | 03, 04 | `⬜` |
 | 11 | Front-end: lists, import, export | R17.1–R17.6, R18.1–R18.2, R19.1–R19.3, R23.2–R23.3 | N4.4 | 10 | `⬜` |
 | 12 | Front-end: learning extras | R24.1–R24.2 | none | 05, 08, 10 | `⬜` |
 | 13 | Deployment | R15.2–R15.6, R13.2, R12.6 | N1.6, N1.7, N2.2, N2.3, N2.4, N2.6, N5.2 | 06 | `⬜` |
@@ -29,13 +29,13 @@ _Last updated: 2026-12-05_
 ## 02: Normalization and parsing
 
 - **Closes:** R5.1–R5.4 (`normalization`: romaji, era years, numerals, `NormalizationApi`), R6.1–R6.4 (`parsing`: input type, deinflection, sentence splitting, `ParsingApi`).
-- **Why here:** Step 1 of the build order (D101): search is built on top of normalization and parsing. Waits on O2 (before R5) and O1 (before R6).
+- **Why here:** Step 1 of the build order (D101): search is built on top of normalization and parsing. Own table-driven normalization (D104); Kuromoji + own deinflector (D105).
 - **Done when:** every R5 and R6 acceptance criterion passes in `./mvnw test`, and the Modulith check is green.
-- **Phase doc:** not written yet
+- **Phase doc:** [phases/02-normalization-and-parsing/phase.md](phases/02-normalization-and-parsing/phase.md)
 
 ## 03: Search and ranking
 
-- **Closes:** R7.1–R7.6 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report), R1.5 (words using this kanji), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`).
+- **Closes:** R7.1–R7.7 (`search`: unified endpoint, flow, ranking, no retired, tag filter, input report, `lang`), R1.5 (words using this kanji), R2.5 (kanji text search), R14.6 (X10: POS and misc as JMdict codes, updater `jmdict`).
 - **Why here:** Step 2 of the build order (D101); needs 02's APIs. R7.5 needs X10, so X10 is built here first in the updater (D96).
 - **Done when:** `GET /api/v1/search?q=tabenakatta` ranks 食べる first, checked by `SearchModuleIT` on seed data.
 - **Phase doc:** not written yet
@@ -84,7 +84,7 @@ _Last updated: 2026-12-05_
 
 ## 10: Front-end: search and pages
 
-- **Closes:** R20.1–R20.6 (search box, detail pages, example sentences, error states, `#tag`, empty result), R21.1–R21.2 (radical picker, stroke order), R22.1 (search history), R25.1 (about page), R26.1–R26.4 (cross-links).
+- **Closes:** R20.1–R20.7 (search box, detail pages, example sentences, error states, `#tag`, empty result, type selector and language toggle), R21.1–R21.3 (radical picker, stroke order, drawing pad), R22.1 (search history), R25.1 (about page), R26.1–R26.4 (cross-links).
 - **Why here:** Waits on O18 (framework) and the new front-end repo. Needs unified search (03) and sentences (04). Lists (11) and extras (12) build on its pages.
 - **Done when:** a learner can search `taberu`, open 食べる, follow a kanji link and see example sentences, against the local service.
 - **Phase doc:** not written yet

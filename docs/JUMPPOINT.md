@@ -7,13 +7,12 @@ _Last updated: 2026-12-05_
 ## Next
 
 - **Phase 02: Normalization and parsing:** `⬜`, blocked by nothing. Closes R5.1–R5.4, R6.1–R6.4. See [PLAN.md § 02](PLAN.md#02-normalization-and-parsing).
-- **Next action:** no phase doc yet: run `to-phase-doc` on phase 02 (`/to-phase-doc 02`), then `to-tasks`. Decide O2 before R5 and O1 before R6.
-- **After that:** 03 Search and ranking (needs 02), then 04 and 05 in order (02–05 run in order). Phase 07 Japanese analyzers is unblocked now (01 is `✅`) and can run beside 02–05 on a Docker machine; once 04 is done, 08 and 10 can run beside 05, and once 05 is done, 09 too.
+- **Next action:** frontier task [01: Romaji to kana and NormalizationApi](phases/02-normalization-and-parsing/tasks/01-romaji-to-kana.md); run `implement-phase` on phase 02. Context: [phases/02-normalization-and-parsing/phase.md](phases/02-normalization-and-parsing/phase.md).
+- **After that:** 03, 04 and 05 in order (D101). Phase 07 (Docker-only) can run beside them on a Docker machine; once 04 is done, 08 and 10 can run beside 05.
 
 ## Open questions
 
-- [O1](REQUIREMENTS.md#open-questions): tokenizer / deinflection library, decide before R6.
-- [O2](REQUIREMENTS.md#open-questions): normalization own code or a library, decide before R5.
+None blocking.
 
 ## Read rules
 
@@ -45,4 +44,4 @@ Bump `_Last updated_` in each doc you change.
 | [PLAN.md](PLAN.md) | Ordered phases of R-ids with dependencies and status (≤ 150 lines) |
 | [GLOSSARY.md](GLOSSARY.md) | Domain terms |
 | [HISTORY.md](HISTORY.md) | Append-only: decision reasons, superseded text, finished phases |
-| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. None exist now: phase 01 is archived and no other phase has a doc yet. |
+| `phases/NN-slug/` | One folder per phase: `phase.md` + `tasks/NN-slug.md`. Only 02 has a folder now: phase doc and 7 tasks, all `⬜`. |
