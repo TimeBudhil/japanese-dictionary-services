@@ -1,6 +1,6 @@
 # Phase 01: Name search and integration tests
 
-_Written 2026-11-23 · closes R3.2, R14.1, R14.8 · checks N1.5 · decisions D90, D91, D93, D96–D99 (and the updater's U18) · blocked by: none · status `🟡`_
+_Written 2026-11-23 · closes R3.2, R14.1, R14.8 · checks N1.5 · decisions D90, D91, D93, D96–D99 (and the updater's U18) · blocked by: none · status `✅`_
 
 ## Problem Statement
 
