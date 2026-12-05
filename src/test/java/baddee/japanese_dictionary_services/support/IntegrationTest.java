@@ -40,7 +40,9 @@ import org.testcontainers.utility.MountableFile;
 public abstract class IntegrationTest {
 
 	private static final Path DOCKER = Path.of("docker");
-	private static final String READER_PASSWORD = "dictionary_reader";
+	/** The read-only role the app connects as; its password is the same string (docker/postgres/init/02-readonly-role.sh). */
+	public static final String READER_ROLE = "dictionary_reader";
+	private static final String READER_PASSWORD = READER_ROLE;
 
 	static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16")
 			.withDatabaseName("dictionary")
@@ -74,7 +76,7 @@ public abstract class IntegrationTest {
 	@DynamicPropertySource
 	static void containers(DynamicPropertyRegistry registry) {
 		registry.add("spring.datasource.url", postgres::getJdbcUrl);
-		registry.add("spring.datasource.username", () -> "dictionary_reader");
+		registry.add("spring.datasource.username", () -> READER_ROLE);
 		registry.add("spring.datasource.password", () -> READER_PASSWORD);
 		registry.add("spring.elasticsearch.uris", () -> "http://" + elasticsearch.getHttpHostAddress());
 	}

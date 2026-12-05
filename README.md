@@ -53,7 +53,7 @@ CI (`.github/workflows/ci.yml`) runs `./mvnw -B verify` on every push and pull r
 
 **Two modes**, chosen when the volumes are first created. Init scripts only run on empty
 volumes, so to switch, run `docker compose down -v` first.
-- **Seed mode** (default): the schema and a small seed (11 words, 8 kanji, 2 names, 2 sentences).
+- **Seed mode** (default): the schema and a small seed (11 words, 12 kanji, 2 names, 3 sentences).
 - **Empty mode** (`DICTIONARY_SEED=false docker compose up -d`): no tables, for a full load.
   Never point the updater at a seed-mode database: Flyway can't adopt tables it didn't create.
 

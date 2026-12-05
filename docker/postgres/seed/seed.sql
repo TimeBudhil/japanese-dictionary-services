@@ -27,7 +27,9 @@
 --   kanji 㐆: KanjiDic2 data but no stroke paths, grade or frequency
 --   name 5002725: さくら: kana-only name (empty kanji array)
 --   name 5543705: 田中: name with kanji
---   sentences 170682, 207310, 193344: index_words hit seeded vocab (猫, 食べる)
+--   sentence 170682: index_words hit 猫 and 食べる
+--   sentence 207310: index_words hit 猫 and 食べる
+--   sentence 193344: index_words hit 食べる, `~`-marked (good example)
 
 begin;
 
