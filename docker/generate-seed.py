@@ -64,7 +64,7 @@ NAMES = {
 
 # Tatoeba sentences whose index_words hit seeded vocab (猫, 食べる). Ids are the
 # Japanese Tatoeba sentence ids, which the updater keys on.
-SENTENCES = [170682, 207310]
+SENTENCES = [170682, 207310, 193344]
 
 ROOT = Path(__file__).resolve().parent
 
