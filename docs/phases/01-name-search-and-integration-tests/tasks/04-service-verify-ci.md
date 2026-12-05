@@ -8,8 +8,8 @@
 
 **Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t04`)
 
-- [ ] `./mvnw test` stays green with no Docker needed (N1.4).
-- [ ] `./mvnw verify` locally runs NamesModuleIT, VocabularyModuleIT and KanjiModuleIT, all green.
-- [ ] R3.2's criterion holds: NamesModuleIT shows `q=田中` returning 5543705 first on seed data, and `q=Tanaka` and `q=たなか` find it.
-- [ ] The integration tests connect as the read-only role and go through the real security chains.
-- [ ] N1.5's criterion holds: the GitHub Actions run of `./mvnw verify` is green on the pushed branch.
+- [x] `./mvnw test` stays green with no Docker needed (N1.4).
+- [x] `./mvnw verify` locally runs NamesModuleIT, VocabularyModuleIT and KanjiModuleIT, all green.
+- [x] R3.2's criterion holds: NamesModuleIT shows `q=田中` returning 5543705 first on seed data, and `q=Tanaka` and `q=たなか` find it.
+- [x] The integration tests connect as the read-only role and go through the real security chains.
+- [x] N1.5's criterion holds: the GitHub Actions run of `./mvnw verify` is green on the pushed branch.
