@@ -6,7 +6,7 @@
 
 **Covers:** R14.8 [seed criterion], R3.2 [seed stack]
 
-**Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t03`)
+**Status:** `✅` verified (branch `phase/01-name-search-and-integration-tests`)
 
 - [x] The chosen sentence's `exampleFor` contains 食べる on the full load, and it sorts ahead of 170682 and 207310 under D97.
 - [x] The regenerated schema file contains the two X5 functions and their trigram indexes.
