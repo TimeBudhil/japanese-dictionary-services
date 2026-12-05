@@ -8,7 +8,7 @@
 
 **Status:** `🟡` in progress (branch `phase/01-name-search-and-integration-tests-t01`)
 
-- [ ] The updater's `./mvnw verify` is green.
-- [ ] The JMnedict module IT finds the fixture name through both X5 functions.
-- [ ] The tatoeba module IT shows the expected `headwords` and `exampleFor` on the indexed document.
-- [ ] The parser test's token cases (reading, sense number, surface form, `~`, repeated word) pass.
+- [x] The updater's `./mvnw verify` is green.
+- [x] The JMnedict module IT finds the fixture name through both X5 functions.
+- [x] The tatoeba module IT shows the expected `headwords` and `exampleFor` on the indexed document.
+- [x] The parser test's token cases (reading, sense number, surface form, `~`, repeated word) pass.
