@@ -26,13 +26,6 @@ _Last updated: 2026-12-05_
 
 **Parallel:** 01 and 07 are Docker-only and run beside 02–05 on a Docker machine; 02–05 run in order (D101). Once 04 is done, 08 and 10 can run beside 05; once 05 is done, 09 too. 11 and 12 follow 10 and can run side by side. 06 waits for every build phase, then 13 and 14 run in order.
 
-## 01: Name search and integration tests
-
-- **Closes:** R3.2 (name search on seed data), R14.1 (X5 migration, timed on the full load), R14.8 (X12 sentence headwords); checks N1.5 (an integration test per built module, green on CI).
-- **Why here:** The code is written without Docker and sits at 🔵 (D100); only its Docker steps are left, done in order on a Docker machine. Until step 3, name search returns 500 and CI is red. 1. Updater: `./mvnw verify` (X5 and X12 ITs never ran). 2. `sh docker/snapshot.sh restore full`, start the updater on it as the owner (Flyway applies only V5), put the `headwords`/`exampleFor` keyword mapping on the existing index (updater CONTEXT.md), re-run the `tatoeba` feed, time name search (R14.1), `snapshot.sh save` as `full`. 3. Add a full-load sentence that marks 食べる with `~` to `SENTENCES` in `generate-seed.py`, regenerate schema and seed, `docker compose down -v && docker compose up -d` (R4.2's order). 4. Here: `./mvnw verify`, then push for CI.
-- **Done when:** `./mvnw verify` is green on CI, closing R3.2, R14.1, R14.8, N1.5.
-- **Phase doc:** [phases/01-name-search-and-integration-tests/phase.md](phases/01-name-search-and-integration-tests/phase.md) · tasks not written yet
-
 ## 02: Normalization and parsing
 
 - **Closes:** R5.1–R5.4 (`normalization`: romaji, era years, numerals, `NormalizationApi`), R6.1–R6.4 (`parsing`: input type, deinflection, sentence splitting, `ParsingApi`).

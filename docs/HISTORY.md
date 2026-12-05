@@ -887,3 +887,10 @@ Append-only, newest at bottom. Not read by default; grep by ID.
 - **N5.4 old text:** Every repo follows the docs system (D78, U10)
 - **R20.4 old text:** acceptance criterion "A forced 500 shows an error message, not a blank page"; now adds "A response delayed over 1 s shows a loading indicator", so the slow case is testable.
 - **R12, R15:** capability tags set by roll-up of their rows during the restructure (R12 ✅ → `🟡`, R15 ⬜ → `🟡`); confirmed by the user.
+
+## 2026-12-05: Phase 01 Name search and integration tests archived (R3.2, R14.1, R14.8)
+
+- **R-ids closed:** R3.2, R14.1, R14.8
+- **Decisions:** D90, D91, D93, D96–D99 (and the updater's U18)
+- **Notable choices:** Task 02 did a fresh full load instead of restore-and-migrate, by the user's choice, because this machine had no saved snapshot; Flyway shows V1–V5 applied, and restoring the new full snapshot showed 743,693 name_entry rows, the V5 functions and 147,838 example-sentence docs with exampleFor.; Name search on the full load as dictionary_reader: 田中 1.5–1.8 ms, たなか 1.5–1.6 ms, tanaka 3.2–3.4 ms; 田中 uses a Bitmap Index Scan on name_entry_jp_text_idx. The 3–40 ms range was read as a ceiling.; docker/postgres/init/01-seed-data.sh got its execute bit; without it Postgres on Docker Desktop 29 failed with 'bad interpreter: Permission denied'.; Seed sentence 193344 (もっと果物を食べるべきです。) was added as the ~-marked good example for 食べる; 81964 was the only other candidate, and it is longer.; ReadOnlyRoleIT proves the ITs run as dictionary_reader; its write runs on a raw connection with read-only off and is always rolled back, because the pool's hikari.read-only would otherwise mask the permission error.; CI: GitHub Actions run 47578030395 of ./mvnw verify on phase/01-name-search-and-integration-tests-t04 concluded success.
+- **Branch:** phase/01-name-search-and-integration-tests
